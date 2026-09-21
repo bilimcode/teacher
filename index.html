@@ -51,7 +51,7 @@
     <div class="card">
         <h2>Текущий код для входа:</h2>
         <div class="code" id="teacher-code">------</div>
-        <div class="timer">Обновление через: <span id="seconds">60</span> сек.</div>
+        <div class="timer">Обновление через: <span id="time-left">00:00</span></div>
     </div>
 
     <script>
@@ -60,9 +60,11 @@
 
         function updateTeacherCode() {
             const now = new Date();
-            const minuteTimestamp = Math.floor(now.getTime() / 60000);
             
-            const str = SECRET_SALT + minuteTimestamp;
+            // Расчет метки времени для 1 часового интервала (1000 * 60 * 60 = 3600000 мс)
+            const hourTimestamp = Math.floor(now.getTime() / 3600000);
+            
+            const str = SECRET_SALT + hourTimestamp;
             let hash = 0;
             for (let i = 0; i < str.length; i++) {
                 hash = (hash << 5) - hash + str.charCodeAt(i);
@@ -70,8 +72,16 @@
             }
             const code = Math.abs(hash % 900000) + 100000;
             
+            // Расчет оставшихся минут и секунд до конца часа
+            const minutesLeft = 59 - now.getMinutes();
+            const secondsLeft = 59 - now.getSeconds();
+
+            // Форматируем с ведущими нулями (например, "08:05")
+            const formattedMinutes = String(minutesLeft).padStart(2, '0');
+            const formattedSeconds = String(secondsLeft).padStart(2, '0');
+
             document.getElementById('teacher-code').innerText = code;
-            document.getElementById('seconds').innerText = 60 - now.getSeconds();
+            document.getElementById('time-left').innerText = `${formattedMinutes}:${formattedSeconds}`;
         }
 
         setInterval(updateTeacherCode, 1000);
