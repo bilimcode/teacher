@@ -11,40 +11,42 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
             background-color: #0f172a;
             color: #ffffff;
             margin: 0;
-            font-size: 1.25rem; /* Увеличили базовый размер текста по всей странице */
+            padding: 16px;
+            box-sizing: border-box;
+            font-size: 1.25rem;
         }
         .card {
             background: #1e293b;
-            padding: 50px 60px; /* Сделали карточку чуть просторнее */
+            padding: 40px 48px;
             border-radius: 24px;
             text-align: center;
             box-shadow: 0 15px 35px rgba(0,0,0,0.6);
             border: 2px solid #334155;
-            max-width: 90%;
+            max-width: 95%;
         }
         h2 {
             margin-top: 0;
             color: #94a3b8;
-            font-size: 1.8rem; /* Увеличили заголовок */
+            font-size: 1.6rem;
             text-transform: uppercase;
             letter-spacing: 1.5px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
         .code {
-            font-size: 6rem; /* Сделали сам код гигантским и очень заметным */
+            font-size: clamp(2.8rem, 10vw, 6rem);
             font-family: 'Courier New', Courier, monospace;
             color: #38bdf8;
-            letter-spacing: 12px;
-            margin: 25px 0;
+            letter-spacing: clamp(4px, 1.5vw, 12px);
+            margin: 20px 0;
             font-weight: bold;
         }
         .timer {
             color: #f59e0b;
-            font-size: 1.5rem; /* Увеличили таймер */
+            font-size: 1.4rem;
             font-weight: 600;
         }
     </style>
@@ -58,28 +60,26 @@
     </div>
 
     <script>
-        // Секретный ключ (ДОЛЖЕН СОВПАДАТЬ с ключом в app.js)
         const SECRET_SALT = "MySchoolSecretKey2026";
 
-        function updateTeacherCode() {
-            const now = new Date();
-            
-            // Расчет метки времени для 1 часового интервала (1000 * 60 * 60 = 3600000 мс)
-            const hourTimestamp = Math.floor(now.getTime() / 3600000);
-            
+        function generateCodeForHour(hourTimestamp) {
             const str = SECRET_SALT + hourTimestamp;
             let hash = 0;
             for (let i = 0; i < str.length; i++) {
                 hash = (hash << 5) - hash + str.charCodeAt(i);
-                hash |= 0; 
+                hash |= 0;
             }
-            const code = Math.abs(hash % 900000) + 100000;
-            
-            // Расчет оставшихся минут и секунд до конца часа
+            return String(Math.abs(hash % 900000) + 100000);
+        }
+
+        function updateTeacherCode() {
+            const now = new Date();
+            const hourTimestamp = Math.floor(now.getTime() / 3600000);
+            const code = generateCodeForHour(hourTimestamp);
+
             const minutesLeft = 59 - now.getMinutes();
             const secondsLeft = 59 - now.getSeconds();
 
-            // Форматируем с ведущими нулями (например, "08:05")
             const formattedMinutes = String(minutesLeft).padStart(2, '0');
             const formattedSeconds = String(secondsLeft).padStart(2, '0');
 
